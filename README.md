@@ -1,87 +1,189 @@
 # Project D
 
-A compiler for a dynamically typed language, written in Java 11.
+Project D implements a dynamically typed programming language in Java 11. Its
+compiler front end produces an immutable abstract syntax tree (AST), validates
+lexical scopes and control flow, and optionally optimizes the tree. A tree-walking
+interpreter executes the AST on the JVM; the project does not generate bytecode
+or machine code.
 
-The compiler reads source files, builds an immutable AST, checks names and control-flow
-contexts, and executes the original or optimized AST with a tree-walking interpreter.
+## Team
 
-## Implemented Pipeline
+**Krutaya Komanda**, Innopolis University:
+
+- Albert Arselgov
+- Ernest Kudakaev
+- Nikita Khripunkov
+
+## Quick Start
+
+Prerequisites: JDK 11 or newer, Maven 3.6.3 or newer, and Git.
+
+```sh
+git clone https://github.com/AlexToday111/language-compiler.git
+cd language-compiler
+mvn clean verify
+java -jar target/projectd.jar examples/demo/pipeline.d
+```
+
+Expected output:
+
+```text
+11
+```
+
+No runtime dependencies or services are required. Run example commands from the
+repository root. The build compiles with `--release 11`; CI is configured to verify JDK 11 and 17.
+Local release verification used JDK 17, so execution on JDK 11 was not checked locally.
+
+## Language Overview
+
+Values include integers, reals, booleans, strings, `none`, heterogeneous arrays,
+tuples, and functions. Variables can change type. Branches, loops, recursion,
+first-class functions, and lexical closures support complete programs.
+
+```d
+var square := func(value) => value * value
+var total := 0
+for n in [1, 2, 3] loop
+    total := total + square(n)
+end
+print total
+```
+
+This prints `14`. Assignment uses `:=`, equality uses `=`, and collection positions
+start at one. See the [language reference](docs/language-reference.md) for syntax
+and runtime conventions.
+
+## Architecture
 
 ```mermaid
 flowchart LR
-    Source[Source code] --> Lexer[Lexer]
-    Lexer --> Tokens[Tokens]
-    Tokens --> Parser[Parser]
-    Parser --> AST[Immutable AST]
-    AST --> Semantic[Semantic analysis]
-    Semantic --> Runtime[Interpreter and runtime]
-    Semantic --> Optimizer[Optional AST optimization]
-    Optimizer --> Runtime
+    Source --> Lexer --> Parser --> AST --> Semantic[Semantic Analysis]
+    Semantic --> Interpreter
+    Semantic --> Optimization[Optional Optimization] --> Interpreter
 ```
 
-- **Lexer:** tokenization and lexical diagnostics.
-- **Parser and AST:** recursive descent parsing, immutable nodes, and tree printing.
-- **Semantic analysis:** declaration before usage, lexical scopes, duplicate declarations,
-  and validation of `return` and `exit` contexts, including nested functions and loops.
-- **AST optimization:** conservative constant folding, constant branch simplification
-  with scope preservation, and unreachable code elimination.
-- **Interpreter:** dynamically typed values, mutable collections with one-based indexing,
-  control flow, lexical closures, and first-class functions.
+- **Lexer:** scans characters into positioned tokens and an explicit EOF.
+- **Parser:** uses recursive descent and precedence rules to construct the AST.
+- **AST:** immutable nodes retain statement order and expose children for traversal.
+- **Semantic analysis:** checks declarations, lexical scopes, and function/loop contexts.
+- **Optimization:** folds safe constants, selects constant branches, and removes unreachable statements.
+- **Interpreter:** evaluates dynamic values in runtime environments with captured bindings.
 
-## Run a Project D program
+Implementation details and class names are in [architecture](docs/architecture.md).
 
-Build with `mvn clean verify`. Run from the repository root using JDK 11 or newer.
+## CLI Usage
 
 ```sh
-java -cp target/classes io.github.alextoday111.projectd.interpreter.InterpreterMain examples/valid/03_bubble_sort.d
-java -cp target/classes io.github.alextoday111.projectd.interpreter.InterpreterMain --optimize examples/valid/04_higher_order.d
+java -jar target/projectd.jar [mode] program.d
+java -jar target/projectd.jar --help
 ```
 
-The interpreter CLI writes program output to stdout and diagnostics to stderr. Exit codes
-are 0 for success, 2 for usage, 3 for file I/O, 4 for lexical errors, 5 for syntax errors,
-6 for semantic errors, and 7 for runtime errors.
+| Mode | Behavior |
+|---|---|
+| No mode | Validate and execute |
+| `--tokens` | Print tokens, values, and source positions; stop before parsing |
+| `--ast` | Print the original AST without semantic validation |
+| `--check` | Check lexical, syntax, and semantic rules |
+| `--optimize` | Validate, optimize, and execute |
+| `--compare` | Validate and display original and optimized ASTs |
+| `--help` | Show usage without an input file |
 
-## Runtime conventions
+Choose one mode and one file. Program output and requested inspection output go
+to stdout; diagnostics go to stderr without Java stack traces for expected errors.
+Exit codes: `0` success, `2` usage, `3` file I/O, `4` lexical, `5` syntax,
+`6` semantic, `7` runtime. Inspection modes stop at their documented stage;
+`--check` cannot detect runtime type or arithmetic errors.
 
-- Array keys are positive integers. A missing key or tuple field raises a runtime error.
-  Tuple writes update existing fields through either their name or position. Concatenation
-  appends tuple slots in order and rejects duplicate names in literals or results.
-  Array concatenation shifts the right keys by the largest left key and preserves gaps.
-  Both concatenations copy the outer slots and share any nested values.
-- Ranges include both endpoints and are empty when the start exceeds the end. Collection
-  loops snapshot the values at entry and visit array keys in ascending order or tuple
-  fields in declaration order. Each iteration has its own bindings.
-- Conditions require booleans. Operands and arguments evaluate left to right. `and` and
-  `or` short-circuit, while `xor` evaluates both operands. Numeric values support ordering
-  and equality. Strings and booleans support equality within their own types.
-  String addition converts the other operand to text, with `none` rejected.
-  Integer overflow and non-finite real results are runtime errors.
-- A declaration is visible as `none` during its initializer. Functions capture the bindings
-  visible at creation, including their own declaration for recursion. Calls require exact
-  arity. A bare return or the end of a statement body yields `none`. The current source
-  grammar requires at least one argument in a call.
-- Assignment resolves the target before evaluating the right-hand side. A call result can
-  supply the collection for an indexed or field assignment. `print` joins values with
-  spaces and ends the line. Aggregate output shows sparse keys and elides cycles.
+The older lexer, parser, semantic, and interpreter entry points remain available
+for compatibility; their interfaces and exit codes are separate from this CLI.
 
-## Build and Demonstrate
+## Examples
 
-Requires JDK 11+ and Maven. Run from the repository root:
+The public collection contains four standalone programs at each level:
+
+- [Basic](examples/valid/basic/): [arithmetic](examples/valid/basic/arithmetic.d), variables, conditions, and loops.
+- [Intermediate](examples/valid/intermediate/): functions, sparse arrays, [nested tuples and collections](examples/valid/intermediate/tuples.d), and recursion.
+- [Advanced](examples/valid/advanced/): [calculator](examples/valid/advanced/calculator.d), [bubble sort](examples/valid/advanced/bubble-sort.d), callbacks, and [stateful closures](examples/valid/advanced/closures.d).
+- [Invalid](examples/invalid/): representative lexical, syntax, semantic, and runtime failures. [Branch-local variable access](examples/invalid/out-of-scope-variable.d) is the presentation's semantic error.
+
+The official [pipeline example](examples/demo/pipeline.d) contains only
+`var x := 5 + 3 * 2` and `print x`. Use every compiler stage with this same file:
+
+```sh
+java -jar target/projectd.jar --tokens examples/demo/pipeline.d
+java -jar target/projectd.jar --ast examples/demo/pipeline.d
+java -jar target/projectd.jar --check examples/demo/pipeline.d
+java -jar target/projectd.jar --compare examples/demo/pipeline.d
+java -jar target/projectd.jar examples/demo/pipeline.d
+java -jar target/projectd.jar --optimize examples/demo/pipeline.d
+```
+
+Both execution modes print `11`; comparison shows the arithmetic tree becoming
+`IntegerLiteral: 11`. After building, the optional PowerShell presentation runs
+all stages and checks expected exit codes:
+
+```powershell
+powershell -NoProfile -File scripts/demo.ps1
+powershell -NoProfile -File scripts/demo.ps1 -Pause
+```
+
+## Testing
 
 ```sh
 mvn clean verify
 ```
 
-The test suite covers the lexer, parser, AST, semantic checks, optimizations, and CLI behavior.
+Final verified count: **521 Maven test cases**, with no failures, errors, or skips.
+Tests cover lexer snapshots, parser diagnostics and ASTs, semantic scopes,
+optimization safety, runtime values and closures, documentation snippets, and CLI behavior. During
+`verify`, integration tests launch the packaged JAR, compare all public valid
+programs' exact output with and without optimization, and verify invalid programs
+across the applicable CLI stages. `mvn test` runs the regular tests; `mvn verify`
+also packages and checks the executable JAR.
 
-For a presentation in PowerShell:
+Historical lexer inputs and semantic snapshots live under `src/test/resources/`.
+The legacy calculator's newline after `=>` remains unchanged and is explicitly
+tested as a syntax rejection at `13:32`.
 
-```powershell
-powershell -File scripts/semantic-demo.ps1 -Pause
-powershell -File scripts/calculator-demo.ps1 -Pause
+[GitHub Actions](.github/workflows/ci.yml) runs Maven verification on JDK 11 and 17
+and tests the preserved [PR automation](docs/ai-pr.md). Its independent tests run
+with `node --test scripts/ai-pr.test.mjs` (Node.js 20+).
+
+## Project Structure
+
+```text
+.github/                 CI, PR template, and PR automation workflow
+docs/
+  architecture.md        Implementation architecture
+  language-reference.md  Executable syntax and runtime behavior
+  grammar.ebnf           Parser grammar
+  language-spec/         Original design PDFs
+examples/
+  valid/{basic,intermediate,advanced}/
+  invalid/               Programs with intentional failures
+  demo/pipeline.d        Official presentation program
+scripts/                 Presentation and PR automation
+src/
+  main/java/             CLI, front end, AST, optimizer, interpreter, runtime
+  test/java/             Automated tests
+  test/resources/        Internal inputs and reviewed snapshots
+pom.xml                  Java 11 build; target/projectd.jar
 ```
 
-The first demonstration shows a simple program, semantic errors, and AST transformations.
-The second shows a calculator with four arithmetic operations and constant folding.
-Both display source examples and original/optimized trees. Use Enter to advance,
-or omit `-Pause` for an unattended run. See [examples](examples/README.md) for details.
+## Documentation
+
+- [Architecture](docs/architecture.md)
+- [Language reference](docs/language-reference.md), including grammar decisions and differences from the original design
+- [EBNF grammar](docs/grammar.ebnf)
+- Original language design: [introduction](docs/language-spec/krutaya_komanda%28intro%29.pdf) and [lexer specification](docs/language-spec/krutaya_komanda%28lexer%29.pdf)
+
+## Known Limitations
+
+The language executes source through an AST interpreter. It has no input, module,
+file, or array-length builtin. The current grammar requires nonempty function
+calls and identifier-rooted references; empty tuples, standalone call statements,
+and general expression continuation across lines are unavailable. Semantic
+analysis checks names and contexts; value types and collection bounds are checked
+at runtime. Semantic diagnostics identify AST paths rather than source positions.
+The optimizer is conservative and does not inline calls or propagate variable values.
