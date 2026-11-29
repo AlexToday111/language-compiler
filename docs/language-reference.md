@@ -1,4 +1,4 @@
-# Project D Language Reference
+<h1 align="center">Project D Language Reference</h1>
 
 This reference describes the implemented language, as defined by
 [the parser EBNF](grammar.ebnf), Java code, and regression tests. Programs are UTF-8
@@ -6,7 +6,7 @@ files, conventionally ending in `.d`. Build with `mvn clean verify`, then run
 `java -jar target/projectd.jar path/to/program.d`. Add `--check` for validation
 or `--optimize` for optimized execution.
 
-## Lexical conventions
+<h2 align="center">Lexical conventions</h2>
 
 Identifiers begin with an underscore or a letter recognized by Java's
 `Character.isLetter`; subsequent characters may also be digits. Names and keywords
@@ -37,7 +37,7 @@ parentheses, and indices do not generally permit internal line breaks. Trailing
 commas are rejected. Block bodies must contain at least one statement; an entire
 program may be empty.
 
-## Values, declarations, and assignment
+<h2 align="center">Values, declarations, and assignment</h2>
 
 | Type | Values and representation |
 |---|---|
@@ -73,7 +73,7 @@ its outer body share a scope; each loop iteration gets fresh local bindings.
 An `if` branch's locals are unavailable outside that branch even when the condition
 is always true. An initializer reads its newly declared binding rather than a shadowed outer one.
 
-## Operators and evaluation
+<h2 align="center">Operators and evaluation</h2>
 
 From highest precedence to lowest:
 
@@ -111,7 +111,7 @@ Indexed/field assignments resolve the receiver and index once before evaluating
 the value to store. Assigning collections and passing arguments share the same
 collection objects rather than deep-copying them.
 
-### Arithmetic and comparison
+<h3 align="center">Arithmetic and comparison</h3>
 
 Numeric `+`, `-`, `*`, and `/` accept integers or reals. Mixed arithmetic promotes
 to real. Integer division rounds toward negative infinity: `-5 / 2` is `-3`.
@@ -131,7 +131,7 @@ String `+` converts the other operand to its printed representation, except that
 `none` is rejected. Array `+` and tuple `+` concatenate compatible collections.
 Other mixed-type arithmetic is a runtime error; no general coercion facility exists.
 
-### Type checks
+<h3 align="center">Type checks</h3>
 
 `reference is type` tests a value's runtime type without converting it. Indicators
 are `int`, `real`, `bool`, `string`, `none`, `[]`, `{}`, and `func`.
@@ -146,7 +146,7 @@ print value is none
 
 This prints `true true true true` and `true`.
 
-## Arrays and tuples
+<h2 align="center">Arrays and tuples</h2>
 
 Array literals use brackets. Their initial positions start at one, and `[]` is
 valid. Array keys must be positive integers; assigning a new key creates a slot
@@ -195,7 +195,7 @@ print tuple.first, tuple.2
 This prints `7 2` and `10 20`. Collection printing uses bracket/brace notation;
 sparse arrays show keys and cyclic references are elided as `[...]` or `{...}`.
 
-## Conditional statements
+<h2 align="center">Conditional statements</h2>
 
 Full conditionals use `if expression then ... [else ...] end`. Each present body
 must be nonempty and only the selected body executes. The short form
@@ -212,7 +212,7 @@ end
 if score >= 70 => print "good"
 ```
 
-## Loops
+<h2 align="center">Loops</h2>
 
 All loop bodies use `loop ... end`. These are all supported header forms:
 
@@ -256,7 +256,7 @@ replacing slots does not change this traversal, while shared nested objects reta
 their identity. Arrays follow ascending-key order; tuples follow declaration order.
 Loop-local names and binders are fresh per iteration and do not escape the loop.
 
-## Functions, recursion, and closures
+<h2 align="center">Functions, recursion, and closures</h2>
 
 Functions are values introduced with `func`, usually assigned to variables.
 Parameters are comma-separated names in a nonempty parenthesized list. Expression
@@ -314,7 +314,7 @@ print next(2), next(3), other(1)
 This prints `12 15 101`. The [public closures example](../examples/valid/advanced/closures.d)
 also demonstrates separate captured loop binders for each iteration.
 
-## Printing and runtime errors
+<h2 align="center">Printing and runtime errors</h2>
 
 `print expression [, expression ...]` evaluates and prints values separated by
 single spaces, followed by a newline. Strings print without quotes and functions
@@ -330,7 +330,7 @@ related operations. Runtime type errors can occur even after `--check` succeeds.
 Earlier program output is retained if a later runtime operation fails. Recursive
 execution is subject to the host JVM stack and memory limits.
 
-## Grammar restrictions and historical design
+<h2 align="center">Grammar restrictions and historical design</h2>
 
 The EBNF intentionally retains the following parser decisions:
 

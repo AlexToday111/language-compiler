@@ -1,4 +1,4 @@
-# Project D
+<h1 align="center">Project D</h1>
 
 Project D implements a dynamically typed programming language in Java 11. Its
 compiler front end produces an immutable abstract syntax tree (AST), validates
@@ -6,7 +6,7 @@ lexical scopes and control flow, and optionally optimizes the tree. A tree-walki
 interpreter executes the AST on the JVM; the project does not generate bytecode
 or machine code.
 
-## Team
+<h2 align="center">Team</h2>
 
 **Krutaya Komanda**, Innopolis University:
 
@@ -14,7 +14,7 @@ or machine code.
 - Ernest Kudakaev
 - Nikita Khripunkov
 
-## Quick Start
+<h2 align="center">Quick Start</h2>
 
 Prerequisites: JDK 11 or newer, Maven 3.6.3 or newer, and Git.
 
@@ -35,7 +35,7 @@ No runtime dependencies or services are required. Run example commands from the
 repository root. The build compiles with `--release 11`; CI is configured to verify JDK 11 and 17.
 Local release verification used JDK 17, so execution on JDK 11 was not checked locally.
 
-## Language Overview
+<h2 align="center">Language Overview</h2>
 
 Values include integers, reals, booleans, strings, `none`, heterogeneous arrays,
 tuples, and functions. Variables can change type. Branches, loops, recursion,
@@ -54,7 +54,7 @@ This prints `14`. Assignment uses `:=`, equality uses `=`, and collection positi
 start at one. See the [language reference](docs/language-reference.md) for syntax
 and runtime conventions.
 
-## Architecture
+<h2 align="center">Architecture</h2>
 
 ```mermaid
 flowchart LR
@@ -72,7 +72,7 @@ flowchart LR
 
 Implementation details and class names are in [architecture](docs/architecture.md).
 
-## CLI Usage
+<h2 align="center">CLI Usage</h2>
 
 ```sh
 java -jar target/projectd.jar [mode] program.d
@@ -98,7 +98,7 @@ Exit codes: `0` success, `2` usage, `3` file I/O, `4` lexical, `5` syntax,
 The older lexer, parser, semantic, and interpreter entry points remain available
 for compatibility; their interfaces and exit codes are separate from this CLI.
 
-## Examples
+<h2 align="center">Examples</h2>
 
 The public collection contains four standalone programs at each level:
 
@@ -128,7 +128,7 @@ powershell -NoProfile -File scripts/demo.ps1
 powershell -NoProfile -File scripts/demo.ps1 -Pause
 ```
 
-## Testing
+<h2 align="center">Testing</h2>
 
 ```sh
 mvn clean verify
@@ -146,14 +146,12 @@ Historical lexer inputs and semantic snapshots live under `src/test/resources/`.
 The legacy calculator's newline after `=>` remains unchanged and is explicitly
 tested as a syntax rejection at `13:32`.
 
-[GitHub Actions](.github/workflows/ci.yml) runs Maven verification on JDK 11 and 17
-and tests the preserved [PR automation](docs/ai-pr.md). Its independent tests run
-with `node --test scripts/ai-pr.test.mjs` (Node.js 20+).
+[GitHub Actions](.github/workflows/ci.yml) runs Maven verification on JDK 11 and 17.
 
-## Project Structure
+<h2 align="center">Project Structure</h2>
 
 ```text
-.github/                 CI, PR template, and PR automation workflow
+.github/                 Java CI and manual PR template
 docs/
   architecture.md        Implementation architecture
   language-reference.md  Executable syntax and runtime behavior
@@ -163,7 +161,7 @@ examples/
   valid/{basic,intermediate,advanced}/
   invalid/               Programs with intentional failures
   demo/pipeline.d        Official presentation program
-scripts/                 Presentation and PR automation
+scripts/                 PowerShell presentation demo
 src/
   main/java/             CLI, front end, AST, optimizer, interpreter, runtime
   test/java/             Automated tests
@@ -171,14 +169,14 @@ src/
 pom.xml                  Java 11 build; target/projectd.jar
 ```
 
-## Documentation
+<h2 align="center">Documentation</h2>
 
 - [Architecture](docs/architecture.md)
 - [Language reference](docs/language-reference.md), including grammar decisions and differences from the original design
 - [EBNF grammar](docs/grammar.ebnf)
 - Original language design: [introduction](docs/language-spec/krutaya_komanda%28intro%29.pdf) and [lexer specification](docs/language-spec/krutaya_komanda%28lexer%29.pdf)
 
-## Known Limitations
+<h2 align="center">Known Limitations</h2>
 
 The language executes source through an AST interpreter. It has no input, module,
 file, or array-length builtin. The current grammar requires nonempty function

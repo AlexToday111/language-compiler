@@ -1,20 +1,15 @@
-<!-- The workflow updates only the block between these markers. -->
-<!-- ai-pr:start -->
-## Summary
+<h2 align="center">Summary</h2>
 
-<!-- AI will fill this section when the PR is ready for review. -->
-<!-- ai-pr:end -->
+<!-- Describe the problem and the resulting changes. -->
 
-## Testing
+<h2 align="center">Testing</h2>
 
 - [ ] `mvn --batch-mode --no-transfer-progress clean verify`
 - Other checks and results:
 
-## AI usage
+<h2 align="center">AI usage</h2>
 
-<!-- Complete this section yourself. Generating a PR description does not imply AI wrote the code. -->
+<!-- Complete this disclosure manually. -->
 - AI used for code, tests, or documentation: Yes / No
 - Tools/models and scope of assistance:
 - How the generated changes were reviewed and verified:
-
-<!-- Add the ai-pr-skip label to disable automatic title and summary updates. -->

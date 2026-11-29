@@ -1,11 +1,11 @@
-# Implementation Architecture
+<h1 align="center">Implementation Architecture</h1>
 
 Project D is a Java 11 implementation of a dynamically typed language. The public
 entry point is `io.github.alextoday111.projectd.cli.Main`. It composes existing
 stages and chooses where to stop; it contains no separate parsing or evaluation
 rules. Maven packages it in `target/projectd.jar`.
 
-## Lexer
+<h2 align="center">Lexer</h2>
 
 `lexer.Lexer` consumes a source `String` character by character and returns an
 unmodifiable `List<Token>`. Integer offsets `start` and `current` delimit each
@@ -20,7 +20,7 @@ The scanner appends an explicit EOF token even for empty input. Tuple-position
 lookbehind prevents `a.1.2` from being mistaken for a real literal after the dot.
 `LexicalException` reports the first invalid character, number, or string.
 
-## Parser
+<h2 align="center">Parser</h2>
 
 `parser.Parser` snapshots and validates the token list, including its terminal
 EOF. `parse()` produces a fresh `Program`. The hand-written recursive descent
@@ -40,7 +40,7 @@ newlines explicitly; the parser does not infer continuation after an operator or
 `=>`. `ParseException` retains the actual token, expected construct, and source
 position, rather than accepting a partial program or recovering silently.
 
-## Immutable AST
+<h2 align="center">Immutable AST</h2>
 
 `ast.AstNode` exposes `getChildren()` for ordered traversal. `Statement` and
 `Expression` extend it, while `Reference` extends `Expression`. Nodes hold final
@@ -67,7 +67,7 @@ range end. `ScopedBlock` is an internal optimization result, not source syntax.
 including deep trees without recursive printer calls. AST nodes do not retain
 source locations; semantic diagnostics therefore use structural paths.
 
-## Semantic analysis
+<h2 align="center">Semantic analysis</h2>
 
 `semantic.SemanticAnalyzer` takes a `Program` and either completes without output
 or throws `SemanticException`. A fresh private `Analysis` traversal is created
@@ -90,7 +90,7 @@ depth, so a callback cannot exit its caller's loop. `SemanticDiagnostic` records
 one of four diagnostic codes, its message, AST path, and offending node. This is
 name/context validation, not static type inference or assignment-target type checking.
 
-## AST optimization
+<h2 align="center">AST optimization</h2>
 
 `optimization.AstOptimizer` accepts an immutable `Program` and returns a rewritten
 `Program`. The CLI always validates before invoking it. It recursively reconstructs
@@ -112,7 +112,7 @@ does not evaluate/invoke functions, propagate variables, remove unused declarati
 or simplify side-effecting expressions using algebraic identities. Function bodies
 reset loop context independently of their enclosing source location.
 
-## Interpreter and runtime
+<h2 align="center">Interpreter and runtime</h2>
 
 `interpreter.Interpreter` consumes a validated `Program` and a `PrintStream`.
 Statement dispatch executes declarations, assignments, printing, blocks, branches,
@@ -164,7 +164,7 @@ results. Mixed numeric comparisons use exact decimal representations so large
 integers are not silently rounded to doubles for comparison. Indexed/field assignment
 evaluates its receiver and index once before the right-hand side.
 
-## Diagnostics and verification
+<h2 align="center">Diagnostics and verification</h2>
 
 The unified CLI reads UTF-8, routes inspection/program output to stdout and expected
 diagnostics to stderr, and returns: `0` success, `2` usage, `3` I/O, `4` lexical,
@@ -182,6 +182,6 @@ snapshots are retained after path updates.
 `cli.PackagedCliIT` through a separate Surefire execution in `integration-test`.
 Those tests launch `java -jar`, check exact outputs in both execution modes, check
 all inspection modes and exit stages, and ensure every public program is listed
-in the expected-output/diagnostic collection. GitHub Actions verifies JDK 11 and 17
-and separately tests PR automation. The release procedure also checks the PowerShell
-demo and documentation snippets and links.
+in the expected-output/diagnostic collection. GitHub Actions verifies JDK 11 and 17.
+The release procedure also checks the PowerShell demo and documentation snippets
+and links.
