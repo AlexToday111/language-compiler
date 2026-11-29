@@ -25,6 +25,7 @@ class PackagedCliIT {
     static Stream<Arguments> programs() {
         return Stream.of(
                 Arguments.of("examples/demo/pipeline.d", "11\n"),
+                Arguments.of("examples/demo/example.d", "4\n9\n16\n"),
                 Arguments.of("examples/valid/basic/arithmetic.d", "11\n16\n3 3.5\n"),
                 Arguments.of("examples/valid/basic/variables.d", "none true\n42 true\nProject D true\n"),
                 Arguments.of("examples/valid/basic/conditions.d", "pass\nexcellent\n"),

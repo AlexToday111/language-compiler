@@ -1,5 +1,10 @@
 <h1 align="center">Project D</h1>
 
+<p align="center">
+  <a href="https://github.com/AlexToday111/language-compiler/actions/workflows/ci.yml?query=branch%3Amain"><img src="https://github.com/AlexToday111/language-compiler/actions/workflows/ci.yml/badge.svg?branch=main" alt="Java CI"></a>
+  <a href=".github/workflows/ci.yml"><img src="https://img.shields.io/badge/Java-11%20%7C%2017-blue" alt="Java 11 and 17"></a>
+</p>
+
 Project D implements a dynamically typed programming language in Java 11. Its
 compiler front end produces an immutable abstract syntax tree (AST), validates
 lexical scopes and control flow, and optionally optimizes the tree. A tree-walking
@@ -32,8 +37,9 @@ Expected output:
 ```
 
 No runtime dependencies or services are required. Run example commands from the
-repository root. The build compiles with `--release 11`; CI is configured to verify JDK 11 and 17.
-Local release verification used JDK 17, so execution on JDK 11 was not checked locally.
+repository root.
+
+The project is compiled with `--release 11` and verified on JDK 11 and JDK 17 through GitHub Actions.
 
 <h2 align="center">Language Overview</h2>
 
@@ -107,6 +113,9 @@ The public collection contains four standalone programs at each level:
 - [Advanced](examples/valid/advanced/): [calculator](examples/valid/advanced/calculator.d), [bubble sort](examples/valid/advanced/bubble-sort.d), callbacks, and [stateful closures](examples/valid/advanced/closures.d).
 - [Invalid](examples/invalid/): representative lexical, syntax, semantic, and runtime failures. [Branch-local variable access](examples/invalid/out-of-scope-variable.d) is the presentation's semantic error.
 
+The [Language Overview presentation example](examples/demo/example.d) squares
+the numbers in an array and prints `4`, `9`, and `16` on separate lines.
+
 The official [pipeline example](examples/demo/pipeline.d) contains only
 `var x := 5 + 3 * 2` and `print x`. Use every compiler stage with this same file:
 
@@ -134,7 +143,7 @@ powershell -NoProfile -File scripts/demo.ps1 -Pause
 mvn clean verify
 ```
 
-Final verified count: **521 Maven test cases**, with no failures, errors, or skips.
+Final verified count: **522 Maven test cases**, with no failures, errors, or skips.
 Tests cover lexer snapshots, parser diagnostics and ASTs, semantic scopes,
 optimization safety, runtime values and closures, documentation snippets, and CLI behavior. During
 `verify`, integration tests launch the packaged JAR, compare all public valid
@@ -160,7 +169,7 @@ docs/
 examples/
   valid/{basic,intermediate,advanced}/
   invalid/               Programs with intentional failures
-  demo/pipeline.d        Official presentation program
+  demo/                  Pipeline and Language Overview presentation programs
 scripts/                 PowerShell presentation demo
 src/
   main/java/             CLI, front end, AST, optimizer, interpreter, runtime
