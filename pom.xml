@@ -24,6 +24,7 @@
     </dependencies>
 
     <build>
+        <finalName>projectd</finalName>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
@@ -37,6 +38,16 @@
                 <configuration>
                     <failIfNoTests>true</failIfNoTests>
                 </configuration>
+                <executions>
+                    <execution>
+                        <id>packaged-cli</id>
+                        <phase>integration-test</phase>
+                        <goals><goal>test</goal></goals>
+                        <configuration>
+                            <includes><include>**/PackagedCliIT.java</include></includes>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
@@ -45,7 +56,7 @@
                 <configuration>
                     <archive>
                         <manifest>
-                            <mainClass>io.github.alextoday111.projectd.lexer.Main</mainClass>
+                            <mainClass>io.github.alextoday111.projectd.cli.Main</mainClass>
                         </manifest>
                     </archive>
                 </configuration>
