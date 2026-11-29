@@ -22,7 +22,6 @@ public final class Interpreter {
     public Interpreter(PrintStream output) {
         this.output = Objects.requireNonNull(output);
     }
-
     public void execute(Program program) {
         try {
             execute(program.getStatements(), new Environment(null));
@@ -32,15 +31,9 @@ public final class Interpreter {
             throw new RuntimeError("exit is only valid inside a loop in the current function");
         }
     }
-
     private void execute(List<? extends Statement> statements, Environment environment) {
         for (Statement statement : statements) execute(statement, environment);
     }
-
-    private void executeBlock(Block block, Environment environment) {
-        execute(block.getStatements(), new Environment(environment));
-    }
-
     private void execute(Statement statement, Environment environment) {
         if (statement instanceof VariableDeclaration) {
             VariableDeclaration declaration = (VariableDeclaration) statement;
@@ -49,35 +42,46 @@ public final class Interpreter {
             if (declaration.getInitializer() != null) {
                 environment.assign(name, evaluate(declaration.getInitializer(), environment));
             }
-        } else if (statement instanceof VariableDeclarationGroup) {
+        }
+        else if (statement instanceof VariableDeclarationGroup) {
             execute(((VariableDeclarationGroup) statement).getDeclarations(), environment);
-        } else if (statement instanceof Assignment) {
+        }
+        else if (statement instanceof Assignment) {
             Assignment assignment = (Assignment) statement;
             Consumer<Value> target = assignmentTarget(assignment.getTarget(), environment);
             target.accept(evaluate(assignment.getValue(), environment));
-        } else if (statement instanceof PrintStatement) {
+        }
+        else if (statement instanceof PrintStatement) {
             StringJoiner line = new StringJoiner(" ");
             for (Expression expression : ((PrintStatement) statement).getExpressions()) {
                 line.add(evaluate(expression, environment).toString());
             }
             output.println(line);
-        } else if (statement instanceof IfStatement) {
+        }
+        else if (statement instanceof IfStatement) {
             IfStatement conditional = (IfStatement) statement;
             if (booleanValue(evaluate(conditional.getCondition(), environment), "if condition")) {
                 executeBlock(conditional.getThenBranch(), environment);
             } else if (conditional.getElseBranch() != null) {
                 executeBlock(conditional.getElseBranch().getBody(), environment);
             }
-        } else if (statement instanceof ScopedBlock) {
+        }
+        else if (statement instanceof ScopedBlock) {
             executeBlock(((ScopedBlock) statement).getBody(), environment);
-        } else if (statement instanceof ReturnStatement) {
+        }
+        else if (statement instanceof ReturnStatement) {
             Expression expression = ((ReturnStatement) statement).getValue();
             throw new ControlFlow.Return(expression == null ? Value.NONE : evaluate(expression, environment));
-        } else if (statement instanceof ExitStatement) {
+        }
+        else if (statement instanceof ExitStatement) {
             throw ControlFlow.Exit.INSTANCE;
         } else {
             executeLoop(statement, environment);
         }
+    }
+
+    private void executeBlock(Block block, Environment environment) {
+        execute(block.getStatements(), new Environment(environment));
     }
 
     private void executeLoop(Statement statement, Environment environment) {
@@ -87,15 +91,16 @@ public final class Interpreter {
                 while (booleanValue(evaluate(loop.getCondition(), environment), "while condition")) {
                     executeBlock(loop.getBody(), environment);
                 }
-            } else if (statement instanceof InfiniteLoop) {
+            }
+            else if (statement instanceof InfiniteLoop) {
                 while (true) executeBlock(((InfiniteLoop) statement).getBody(), environment);
-            } else if (statement instanceof ForLoop) {
+            }
+            else if (statement instanceof ForLoop) {
                 executeFor((ForLoop) statement, environment);
             } else {
                 throw new RuntimeError("Unsupported statement " + statement.getClass().getSimpleName());
             }
         } catch (ControlFlow.Exit signal) {
-            // An exit is consumed by the innermost active loop.
         }
     }
 
@@ -147,7 +152,6 @@ public final class Interpreter {
         }
         throw new RuntimeError("Invalid assignment target: " + target.getClass().getSimpleName());
     }
-
     private Value evaluate(Expression expression, Environment environment) {
         if (expression instanceof IntegerLiteral) return Value.integer(((IntegerLiteral) expression).getValue());
         if (expression instanceof RealLiteral) return finiteReal(((RealLiteral) expression).getValue(), "real literal");

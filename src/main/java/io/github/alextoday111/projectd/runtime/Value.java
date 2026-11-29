@@ -34,7 +34,6 @@ public abstract class Value {
     }
 
     abstract String render(Set<Value> active);
-
     public static final class Scalar<T> extends Value {
         private final T value;
 
@@ -52,7 +51,6 @@ public abstract class Value {
     public static Scalar<Double> real(double value) { return new Scalar<>(TypeIndicator.REAL, value); }
     public static Scalar<Boolean> bool(boolean value) { return new Scalar<>(TypeIndicator.BOOL, value); }
     public static Scalar<String> string(String value) { return new Scalar<>(TypeIndicator.STRING, value); }
-
     public static final class Array extends Value {
         private final NavigableMap<Long, Value> elements = new TreeMap<>();
 
@@ -93,7 +91,6 @@ public abstract class Value {
             return result.toString();
         }
     }
-
     public static final class Tuple extends Value {
         private final List<String> names;
         private final List<Value> fields;
@@ -146,7 +143,6 @@ public abstract class Value {
             return result.toString();
         }
     }
-
     public static final class Function extends Value {
         private final FunctionLiteral literal;
         private final Environment closure;

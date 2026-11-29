@@ -31,6 +31,7 @@ public final class InterpreterMain {
             err.println("Usage: InterpreterMain [--optimize] <file.d>");
             return 2;
         }
+
         String file = args[args.length - 1];
         try {
             String source = Files.readString(Path.of(file), StandardCharsets.UTF_8);

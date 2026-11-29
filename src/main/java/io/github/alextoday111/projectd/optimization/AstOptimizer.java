@@ -52,6 +52,7 @@ public final class AstOptimizer {
             if (condition instanceof BooleanLiteral) {
                 Block selected = ((BooleanLiteral) condition).getValue() ? conditional.getThenBranch()
                         : conditional.getElseBranch() == null ? null : conditional.getElseBranch().getBody();
+                // Retain the branch scope, including shadowed bindings captured by closures.
                 return selected == null ? null : new ScopedBlock(block(selected, function, loops));
             }
             return new IfStatement(condition, block(conditional.getThenBranch(), function, loops),
@@ -137,6 +138,7 @@ public final class AstOptimizer {
         }
         if (original instanceof FunctionLiteral) {
             FunctionLiteral literal = (FunctionLiteral) original;
+            // A surrounding loop cannot make exit valid inside a nested function.
             return literal.getBody() == null
                     ? new FunctionLiteral(literal.getParameters(), expression(literal.getExpressionBody()))
                     : new FunctionLiteral(literal.getParameters(), block(literal.getBody(), true, 0));
@@ -199,6 +201,7 @@ public final class AstOptimizer {
         Boolean comparison = compare(operator, a.compareTo(b));
         if (comparison != null) return bool(comparison);
 
+        // Keep signed-zero and rounding-sensitive operations for the runtime.
         if (a.signum() == 0 || b.signum() == 0) return expression;
         try {
             BigDecimal result;

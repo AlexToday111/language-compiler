@@ -27,7 +27,7 @@ public final class Environment {
     }
 
     public Environment capture() {
-        // Preserve the names visible at creation while sharing their mutable bindings.
+        // Snapshot visible names, but share binding cells so later assignments remain visible.
         Environment captured = new Environment(parent == null ? null : parent.capture());
         captured.bindings.putAll(bindings);
         return captured;
