@@ -67,18 +67,20 @@ final class SemanticMainTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"valid", "optimize", "undeclared", "duplicate", "invalid-return", "invalid-exit"})
-    void laboratoryFixturesHaveExpectedExitCodes(String name) throws Exception {
-        boolean valid = name.equals("valid") || name.equals("optimize");
-        String[] result = invoke(valid ? 0 : 1, "--compare", "examples/semantic/" + name + ".d");
+    @ValueSource(strings = {"src/test/resources/semantic/valid.d", "src/test/resources/semantic/optimize.d",
+            "examples/invalid/undeclared-variable.d", "examples/invalid/duplicate-declaration.d",
+            "examples/invalid/return-outside-function.d", "examples/invalid/exit-across-function.d"})
+    void semanticFixturesHaveExpectedExitCodes(String name) throws Exception {
+        boolean valid = name.startsWith("src/test/resources/");
+        String[] result = invoke(valid ? 0 : 1, "--compare", name);
         if (valid) assertEquals("", result[1]);
         else assertEquals("", result[0]);
     }
 
     @Test
-    void laboratoryBeforeAfterSnapshotMatchesCliOutput() throws Exception {
-        String[] result = invoke(0, "--compare", "examples/semantic/optimize.d");
-        assertEquals(Files.readString(Path.of("examples/semantic/optimize.ast.txt")), result[0]);
+    void beforeAfterSnapshotMatchesCliOutput() throws Exception {
+        String[] result = invoke(0, "--compare", "src/test/resources/semantic/optimize.d");
+        assertEquals(Files.readString(Path.of("src/test/resources/semantic/optimize.ast.txt")), result[0]);
     }
 
     @ParameterizedTest

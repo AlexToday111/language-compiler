@@ -6,6 +6,7 @@ import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 import io.github.alextoday111.projectd.lexer.Lexer;
@@ -23,16 +24,16 @@ final class ParserIntegrationTest {
     Path temporaryDirectory;
 
     @ParameterizedTest(name = "Parser-valid: {0}")
-    @ValueSource(strings = {"01_calculator.d", "02_nested_collections.d", "03_bubble_sort.d",
-            "04_higher_order.d", "01_simple.d", "03_nested_values.d"})
+    @ValueSource(strings = {"examples/valid/advanced/calculator.d", "examples/valid/intermediate/tuples.d", "examples/valid/advanced/bubble-sort.d",
+            "examples/valid/advanced/higher-order.d", "src/test/resources/lexer-examples/simple.d", "src/test/resources/lexer-examples/nested-values.d"})
     void parsesConfirmedExamples(String fileName) throws IOException {
-        String source = Files.readString(Path.of("examples", "valid", fileName), StandardCharsets.UTF_8);
+        String source = Files.readString(Path.of(fileName), StandardCharsets.UTF_8);
         assertDoesNotThrow(() -> new Parser(new Lexer(source).scanTokens()).parse());
     }
 
     @Test
     void keepsOriginalCalculatorLexerOnlyWithoutExpandingGrammar() throws IOException {
-        String source = Files.readString(Path.of("examples", "valid", "02_calculator.d"), StandardCharsets.UTF_8);
+        String source = Files.readString(Path.of("src/test/resources/lexer-examples/legacy-calculator.d"), StandardCharsets.UTF_8);
         ParseException error = assertThrows(ParseException.class,
                 () -> new Parser(new Lexer(source).scanTokens()).parse());
         assertEquals(TokenType.NEWLINE, error.getActualToken().getType());
@@ -42,14 +43,17 @@ final class ParserIntegrationTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"01_calculator.d, 0", "02_calculator.d, 1"})
+    @CsvSource({"examples/valid/advanced/calculator.d, 0", "src/test/resources/lexer-examples/legacy-calculator.d, 1"})
     void cliReturnsCorrectProcessExitCodes(String fileName, int expectedCode) throws Exception {
         Path java = Path.of(System.getProperty("java.home"), "bin",
                 System.getProperty("os.name").startsWith("Windows") ? "java.exe" : "java");
         Path classes = Path.of(ParserMain.class.getProtectionDomain().getCodeSource().getLocation().toURI());
-        Process process = new ProcessBuilder(java.toString(), "-cp", classes.toString(),
-                ParserMain.class.getName(), Path.of("examples", "valid", fileName).toString())
-                .redirectErrorStream(true).start();
+        ProcessBuilder builder = new ProcessBuilder(java.toString(), "-cp", classes.toString(),
+                ParserMain.class.getName(), Path.of(fileName).toString())
+                .redirectErrorStream(true);
+        // Keep host JVM options and their startup messages out of CLI output assertions.
+        builder.environment().keySet().removeAll(List.of("JAVA_TOOL_OPTIONS", "_JAVA_OPTIONS", "JDK_JAVA_OPTIONS"));
+        Process process = builder.start();
         try {
             assertTrue(process.waitFor(10, TimeUnit.SECONDS), "Parser CLI did not terminate");
             String output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);

@@ -18,15 +18,16 @@ class InterpreterIntegrationTest {
 
     @ParameterizedTest
     @CsvSource({
-            "01_simple.d, 12.5",
-            "01_calculator.d, 25|15|100|4",
-            "02_nested_collections.d, 30|1|3|60|2.5|beta|9",
-            "03_nested_values.d, 7",
-            "03_bubble_sort.d, 1 2 4 5 8",
-            "04_higher_order.d, 25|7|25 16 34|11"
+            "src/test/resources/lexer-examples/simple.d, 12.5",
+            "src/test/resources/parser/calculator.d, 25 15|100 4|25 15 100 4",
+            "examples/valid/advanced/calculator.d, 25|15|100|4",
+            "examples/valid/intermediate/tuples.d, 30|1|3|60|2.5|beta|9",
+            "src/test/resources/lexer-examples/nested-values.d, 7",
+            "examples/valid/advanced/bubble-sort.d, 1 2 4 5 8",
+            "examples/valid/advanced/higher-order.d, 25|7|25 16 34|11"
     })
     void executesExistingExamplesInBothCliModes(String file, String output) {
-        String source = Path.of("examples", "valid", file).toString();
+        String source = Path.of(file).toString();
         String expected = output.replace('|', '\n') + "\n";
         assertRun(0, expected, "", source);
         assertRun(0, expected, "", "--optimize", source);
@@ -48,7 +49,7 @@ class InterpreterIntegrationTest {
     void reportsUsageFileFailuresAndLegacySyntaxErrors() {
         assertRun(2, "", "Usage: InterpreterMain");
         assertRun(3, "", "Cannot read", temporary.resolve("missing.d").toString());
-        assertRun(5, "", "Syntax error at 13:32", "examples/valid/02_calculator.d");
+        assertRun(5, "", "Syntax error at 13:32", "src/test/resources/lexer-examples/legacy-calculator.d");
     }
 
     private static void assertRun(int code, String output, String diagnostic, String... args) {

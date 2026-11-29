@@ -98,10 +98,10 @@ final class SemanticAnalyzerTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"01_simple.d", "03_nested_values.d", "01_calculator.d",
-            "02_nested_collections.d", "03_bubble_sort.d", "04_higher_order.d"})
+    @ValueSource(strings = {"src/test/resources/lexer-examples/simple.d", "src/test/resources/lexer-examples/nested-values.d", "examples/valid/advanced/calculator.d",
+            "examples/valid/intermediate/tuples.d", "examples/valid/advanced/bubble-sort.d", "examples/valid/advanced/higher-order.d"})
     void validatesExistingParserValidExamplesAndTheirOptimizations(String file) throws Exception {
-        Program program = parse(Files.readString(Path.of("examples", "valid", file)));
+        Program program = parse(Files.readString(Path.of(file)));
         SemanticAnalyzer analyzer = new SemanticAnalyzer();
         analyzer.analyze(program);
         analyzer.analyze(new AstOptimizer().optimize(program));

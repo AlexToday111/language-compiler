@@ -317,7 +317,7 @@ final class AstTest {
             assertEquals(new AstPrinter().print(parse("var x := 10 + 5 * 2")), output.toString("UTF-8"));
             assertEquals("", errors.toString("UTF-8"));
             output.reset();
-            assertEquals(1, ParserMain.run(new String[]{"--ast", "examples/valid/02_calculator.d"}, out, err));
+            assertEquals(1, ParserMain.run(new String[]{"--ast", "src/test/resources/lexer-examples/legacy-calculator.d"}, out, err));
             assertEquals("", output.toString("UTF-8"));
             assertTrue(errors.toString("UTF-8").contains("Syntax error at 13:32"));
             errors.reset();
@@ -332,19 +332,22 @@ final class AstTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"01_calculator.d", "02_calculator.d"})
+    @ValueSource(strings = {"examples/valid/advanced/calculator.d", "src/test/resources/lexer-examples/legacy-calculator.d"})
     void astCliHasCorrectProcessExitCodes(String file) throws Exception {
         Path java = Path.of(System.getProperty("java.home"), "bin", "java");
         Path stdout = temporaryDirectory.resolve("stdout.txt");
         Path stderr = temporaryDirectory.resolve("stderr.txt");
-        Process process = new ProcessBuilder(java.toString(), "-cp", "target/classes",
-                ParserMain.class.getName(), "--ast", "examples/valid/" + file)
-                .redirectOutput(stdout.toFile()).redirectError(stderr.toFile()).start();
+        ProcessBuilder builder = new ProcessBuilder(java.toString(), "-cp", "target/classes",
+                ParserMain.class.getName(), "--ast", file)
+                .redirectOutput(stdout.toFile()).redirectError(stderr.toFile());
+        // Keep host JVM options and their startup messages out of CLI output assertions.
+        builder.environment().keySet().removeAll(List.of("JAVA_TOOL_OPTIONS", "_JAVA_OPTIONS", "JDK_JAVA_OPTIONS"));
+        Process process = builder.start();
         try {
             assertTrue(process.waitFor(10, TimeUnit.SECONDS));
             String output = Files.readString(stdout, StandardCharsets.UTF_8);
             String errors = Files.readString(stderr, StandardCharsets.UTF_8);
-            if (file.startsWith("01")) {
+            if (file.startsWith("examples/")) {
                 assertEquals(0, process.exitValue(), errors);
                 assertTrue(output.startsWith("Program\n"), output);
                 assertTrue(output.contains("└──"), output);

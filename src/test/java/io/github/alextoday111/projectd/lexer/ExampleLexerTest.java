@@ -18,15 +18,15 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 final class ExampleLexerTest {
     @ParameterizedTest(name = "{0}")
-    @ValueSource(strings = {"01_simple.d", "02_calculator.d", "03_nested_values.d",
-            "01_calculator.d", "02_nested_collections.d", "03_bubble_sort.d", "04_higher_order.d"})
+    @ValueSource(strings = {"src/test/resources/lexer-examples/simple.d", "src/test/resources/lexer-examples/legacy-calculator.d", "src/test/resources/lexer-examples/nested-values.d",
+            "examples/valid/advanced/calculator.d", "examples/valid/intermediate/tuples.d", "examples/valid/advanced/bubble-sort.d", "examples/valid/advanced/higher-order.d"})
     void matchesReviewedTokenFixture(String fileName) throws IOException {
-        String source = Files.readString(Path.of("examples", "valid", fileName), StandardCharsets.UTF_8);
+        String source = Files.readString(Path.of(fileName), StandardCharsets.UTF_8);
         List<String> actual = new Lexer(source).scanTokens().stream()
                 .map(ExampleLexerTest::describeToken).collect(Collectors.toList());
 
 
-        try (InputStream stream = getClass().getResourceAsStream("/lexer-examples/" + fileName + ".tokens")) {
+        try (InputStream stream = getClass().getResourceAsStream("/lexer-examples/" + Path.of(fileName).getFileName() + ".tokens")) {
             assertNotNull(stream, "Missing expected token fixture for " + fileName);
             try (BufferedReader reader = new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8))) {
                 assertEquals(reader.lines().collect(Collectors.toList()), actual, fileName);
