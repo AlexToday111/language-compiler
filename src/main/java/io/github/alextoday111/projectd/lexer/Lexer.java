@@ -1,151 +1,161 @@
 package io.github.alextoday111.projectd.lexer;
 
 import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
+import static io.github.alextoday111.projectd.lexer.TokenType.*;
+
+/**
+ * Lexical analyzer for the D programming language.
+ *
+ * <p>Transforms source code into a sequence of tokens
+ * according to the lexical rules of the language.
+ *
+ * <p>Character navigation and source position tracking
+ * are delegated to {@link CharacterStream}.
+ * Reserved keywords are resolved through {@link Keywords}.
+ */
 public final class Lexer {
-    private static final Map<String, TokenType> KEYWORDS;
 
-    static {
-        Map<String, TokenType> keywords = new HashMap<>();
-        keywords.put("var", TokenType.KW_VAR);
-        keywords.put("if", TokenType.KW_IF);
-        keywords.put("then", TokenType.KW_THEN);
-        keywords.put("else", TokenType.KW_ELSE);
-        keywords.put("end", TokenType.KW_END);
-        keywords.put("while", TokenType.KW_WHILE);
-        keywords.put("for", TokenType.KW_FOR);
-        keywords.put("in", TokenType.KW_IN);
-        keywords.put("loop", TokenType.KW_LOOP);
-        keywords.put("exit", TokenType.KW_EXIT);
-        keywords.put("return", TokenType.KW_RETURN);
-        keywords.put("print", TokenType.KW_PRINT);
-        keywords.put("func", TokenType.KW_FUNC);
-        keywords.put("is", TokenType.KW_IS);
-        keywords.put("int", TokenType.KW_INT);
-        keywords.put("real", TokenType.KW_REAL);
-        keywords.put("bool", TokenType.KW_BOOL);
-        keywords.put("string", TokenType.KW_STRING);
-        keywords.put("none", TokenType.KW_NONE);
-        keywords.put("true", TokenType.KW_TRUE);
-        keywords.put("false", TokenType.KW_FALSE);
-        keywords.put("and", TokenType.KW_AND);
-        keywords.put("or", TokenType.KW_OR);
-        keywords.put("xor", TokenType.KW_XOR);
-        keywords.put("not", TokenType.KW_NOT);
-        KEYWORDS = Collections.unmodifiableMap(keywords);
-    }
-
-    private final String source;
+    private final CharacterStream stream;
     private final List<Token> tokens = new ArrayList<>();
 
-    private int start;
-    private int current;
-    private int line = 1;
-    private int column = 1;
-    private int startLine;
-    private int startColumn;
-
     public Lexer(String source) {
-        this.source = source == null ? "" : source;
+        this.stream = new CharacterStream(source);
     }
 
+    // ==================== Public API ====================
+
+    /**
+     * Scans the complete source and produces a token sequence
+     * terminated by an explicit EOF token.
+     *
+     * <p>Each invocation starts from the beginning of the source
+     * and returns an immutable snapshot of the resulting tokens.
+     *
+     * @return the complete token sequence
+     * @throws LexicalException if an invalid lexeme is encountered
+     */
     public List<Token> scanTokens() {
-        while (!isAtEnd()) {
-            start = current;
-            startLine = line;
-            startColumn = column;
+        stream.reset();
+        tokens.clear();
+
+        while (!stream.isAtEnd()) {
+            stream.markStart();
             scanToken();
         }
 
-        tokens.add(new Token(TokenType.EOF, "", null, line, column));
-        return Collections.unmodifiableList(tokens);
+        tokens.add(new Token(
+                EOF,
+                "",
+                null,
+                stream.getLine(),
+                stream.getColumn()
+        ));
+
+        return List.copyOf(tokens);
     }
 
+    // ==================== Token dispatch ====================
+
+    /**
+     * Recognizes the next lexical construct based on
+     * its first character.
+     *
+     * <p>Simple tokens are emitted directly, while complex
+     * lexemes are handled by specialized scanning methods.
+     */
     private void scanToken() {
-        char c = advance();
+        char c = stream.advance();
 
         switch (c) {
             case ' ':
             case '\t':
             case '\f':
                 return;
+
             case '\r':
-                if (match('\n')) {
-                    addToken(TokenType.NEWLINE);
-                } else {
-                    addToken(TokenType.NEWLINE);
-                    line++;
-                    column = 1;
-                }
-                return;
             case '\n':
-                addToken(TokenType.NEWLINE);
+                scanNewline(c);
                 return;
+
             case '(':
-                addToken(TokenType.LPAREN);
+                addToken(LPAREN);
                 return;
+
             case ')':
-                addToken(TokenType.RPAREN);
+                addToken(RPAREN);
                 return;
+
             case '[':
-                addToken(TokenType.LBRACKET);
+                addToken(LBRACKET);
                 return;
+
             case ']':
-                addToken(TokenType.RBRACKET);
+                addToken(RBRACKET);
                 return;
+
             case '{':
-                addToken(TokenType.LBRACE);
+                addToken(LBRACE);
                 return;
+
             case '}':
-                addToken(TokenType.RBRACE);
+                addToken(RBRACE);
                 return;
+
             case ',':
-                addToken(TokenType.COMMA);
+                addToken(COMMA);
                 return;
+
             case ';':
-                addToken(TokenType.SEMICOLON);
+                addToken(SEMICOLON);
                 return;
+
             case '+':
-                addToken(TokenType.PLUS);
+                addToken(PLUS);
                 return;
+
             case '-':
-                addToken(TokenType.MINUS);
+                addToken(MINUS);
                 return;
+
             case '*':
-                addToken(TokenType.STAR);
+                addToken(STAR);
                 return;
+
             case ':':
-                requireAndAdd('=', TokenType.ASSIGN, "expected '=' after ':'");
+                requireAndAdd(
+                        '=',
+                        ASSIGN,
+                        "expected '=' after ':'"
+                );
                 return;
+
             case '=':
-                addToken(match('>') ? TokenType.FAT_ARROW : TokenType.EQUAL);
+                addToken(stream.match('>') ? FAT_ARROW : EQUAL);
                 return;
+
             case '<':
-                addToken(match('=') ? TokenType.LESS_EQUAL : TokenType.LESS);
+                addToken(stream.match('=') ? LESS_EQUAL : LESS);
                 return;
+
             case '>':
-                addToken(match('=') ? TokenType.GREATER_EQUAL : TokenType.GREATER);
+                addToken(stream.match('=') ? GREATER_EQUAL : GREATER);
                 return;
+
             case '.':
-                addToken(match('.') ? TokenType.RANGE : TokenType.DOT);
+                addToken(stream.match('.') ? RANGE : DOT);
                 return;
+
             case '/':
-                if (match('/')) {
-                    skipLineComment();
-                } else if (match('=')) {
-                    addToken(TokenType.NOT_EQUAL);
-                } else {
-                    addToken(TokenType.SLASH);
-                }
+                scanSlash();
                 return;
+
             case '\'':
             case '"':
                 scanString(c);
                 return;
+
             default:
                 if (isDigit(c)) {
                     scanNumber();
@@ -157,142 +167,223 @@ public final class Lexer {
         }
     }
 
-    private void scanIdentifier() {
-        while (isIdentifierPart(peek())) {
-            advance();
+    // ==================== Operators and delimiters ====================
+
+    /**
+     * Distinguishes division, inequality and line comments
+     * after the first slash has been consumed.
+     */
+    private void scanSlash() {
+        if (stream.match('/')) {
+            skipLineComment();
+        } else if (stream.match('=')) {
+            addToken(NOT_EQUAL);
+        } else {
+            addToken(SLASH);
+        }
+    }
+
+    /**
+     * Recognizes LF, CRLF and standalone CR as newline tokens.
+     *
+     * <p>The original newline lexeme is preserved.
+     */
+    private void scanNewline(char first) {
+        if (first == '\r') {
+            stream.finishCarriageReturn();
         }
 
-        String text = source.substring(start, current);
-        TokenType type = KEYWORDS.getOrDefault(text, TokenType.IDENT);
+        addToken(NEWLINE);
+    }
+
+    /**
+     * Requires a specific following character before
+     * emitting a compound token.
+     *
+     * @throws LexicalException if the expected character is absent
+     */
+    private void requireAndAdd(
+            char expected,
+            TokenType type,
+            String message
+    ) {
+        if (!stream.match(expected)) {
+            throw error(message);
+        }
+
+        addToken(type);
+    }
+
+    // ==================== Identifiers and keywords ====================
+
+    /**
+     * Scans an identifier-like lexeme and determines
+     * whether it represents a reserved keyword.
+     *
+     * <p>Boolean keywords carry their corresponding
+     * Boolean values.
+     */
+    private void scanIdentifier() {
+        while (isIdentifierPart(stream.peek())) {
+            stream.advance();
+        }
+
+        String lexeme = stream.lexeme();
+        TokenType type = Keywords.resolve(lexeme);
+
         Object value = null;
-        if (type == TokenType.KW_TRUE) {
+
+        if (type == KW_TRUE) {
             value = true;
-        } else if (type == TokenType.KW_FALSE) {
+        } else if (type == KW_FALSE) {
             value = false;
         }
+
         addToken(type, value);
     }
 
-    private void scanNumber() {
-        while (isDigit(peek())) {
-            advance();
-        }
+    // ==================== Numeric literals ====================
 
+    /**
+     * Scans an integer or real numeric literal.
+     *
+     * <p>A decimal point is included in a real literal
+     * only when followed by a digit and when the previous
+     * emitted token is not DOT.
+     *
+     * <p>This distinction preserves tuple field references
+     * such as a.1.2 and range expressions such as 1..10.
+     *
+     * @throws LexicalException if the numeric value is invalid
+     */
+    private void scanNumber() {
+        while (isDigit(stream.peek())) {
+            stream.advance();
+        }
 
         boolean tuplePosition = !tokens.isEmpty()
-                && tokens.get(tokens.size() - 1).getType() == TokenType.DOT;
-        boolean isReal = !tuplePosition && peek() == '.' && isDigit(peekNext());
+                && tokens.get(tokens.size() - 1).getType() == DOT;
+
+        boolean isReal = !tuplePosition
+                && stream.peek() == '.'
+                && isDigit(stream.peekNext());
+
         if (isReal) {
-            advance();
-            while (isDigit(peek())) {
-                advance();
+            stream.advance();
+
+            while (isDigit(stream.peek())) {
+                stream.advance();
             }
         }
 
-        String text = source.substring(start, current);
+        String lexeme = stream.lexeme();
+
         try {
             if (isReal) {
-                addToken(TokenType.REAL, Double.parseDouble(text));
+                addToken(REAL, Double.parseDouble(lexeme));
             } else {
-                addToken(TokenType.INTEGER, Long.parseLong(text));
+                addToken(INTEGER, Long.parseLong(lexeme));
             }
         } catch (NumberFormatException exception) {
-            throw error("invalid numeric literal '" + text + "'");
+            throw error("invalid numeric literal '" + lexeme + "'");
         }
     }
 
+    // ==================== String literals ====================
+
+    /**
+     * Scans a string literal delimited by either
+     * single or double quotes.
+     *
+     * <p>Preserves the original lexeme while decoding
+     * escape sequences into the token value.
+     *
+     * @param quote the opening quotation character
+     * @throws LexicalException if the string is unterminated
+     */
     private void scanString(char quote) {
         StringBuilder value = new StringBuilder();
 
-        while (!isAtEnd() && peek() != quote) {
-            if (peek() == '\n' || peek() == '\r') {
+        while (!stream.isAtEnd() && stream.peek() != quote) {
+
+            if (stream.peek() == '\n' || stream.peek() == '\r') {
                 throw error("unterminated string literal");
             }
 
-            char c = advance();
+            char c = stream.advance();
+
             if (c == '\\') {
-                if (isAtEnd()) {
-                    throw error("unterminated string literal");
-                }
-                char escaped = advance();
-                switch (escaped) {
-                    case 'n': value.append('\n'); break;
-                    case 'r': value.append('\r'); break;
-                    case 't': value.append('\t'); break;
-                    case '\\': value.append('\\'); break;
-                    case '\'': value.append('\''); break;
-                    case '"': value.append('"'); break;
-                    default: value.append(escaped); break;
-                }
+                value.append(scanEscapeSequence());
             } else {
                 value.append(c);
             }
         }
 
-        if (isAtEnd()) {
+        if (stream.isAtEnd()) {
             throw error("unterminated string literal");
         }
 
-        advance();
-        addToken(TokenType.STRING, value.toString());
+        stream.advance();
+
+        addToken(STRING, value.toString());
     }
 
+    /**
+     * Decodes the character following an escape marker.
+     *
+     * <p>Unknown escape sequences preserve the escaped
+     * character, matching the original lexer behavior.
+     */
+    private char scanEscapeSequence() {
+        if (stream.isAtEnd()) {
+            throw error("unterminated string literal");
+        }
+
+        char escaped = stream.advance();
+
+        switch (escaped) {
+            case 'n':
+                return '\n';
+
+            case 'r':
+                return '\r';
+
+            case 't':
+                return '\t';
+
+            case '\\':
+                return '\\';
+
+            case '\'':
+                return '\'';
+
+            case '"':
+                return '"';
+
+            default:
+                return escaped;
+        }
+    }
+
+    // ==================== Comments ====================
+
+    /**
+     * Skips a line comment without consuming
+     * its terminating newline.
+     *
+     * <p>The newline is processed separately because
+     * it is syntactically significant in the language.
+     */
     private void skipLineComment() {
-        while (!isAtEnd() && peek() != '\n' && peek() != '\r') {
-            advance();
+        while (!stream.isAtEnd()
+                && stream.peek() != '\n'
+                && stream.peek() != '\r') {
+
+            stream.advance();
         }
     }
 
-    private void requireAndAdd(char expected, TokenType type, String message) {
-        if (!match(expected)) {
-            throw error(message);
-        }
-        addToken(type);
-    }
-
-    private void addToken(TokenType type) {
-        addToken(type, null);
-    }
-
-    private void addToken(TokenType type, Object value) {
-        String lexeme = source.substring(start, current);
-        tokens.add(new Token(type, lexeme, value, startLine, startColumn));
-    }
-
-    private char advance() {
-        char c = source.charAt(current++);
-        if (c == '\n') {
-            line++;
-            column = 1;
-        } else {
-            column++;
-        }
-        return c;
-    }
-
-    private boolean match(char expected) {
-        if (isAtEnd() || source.charAt(current) != expected) {
-            return false;
-        }
-        advance();
-        return true;
-    }
-
-    private char peek() {
-        return isAtEnd() ? '\0' : source.charAt(current);
-    }
-
-    private char peekNext() {
-        return current + 1 >= source.length() ? '\0' : source.charAt(current + 1);
-    }
-
-    private boolean isAtEnd() {
-        return current >= source.length();
-    }
-
-    private LexicalException error(String message) {
-        return new LexicalException(startLine, startColumn, message);
-    }
+    // ==================== Character classification ====================
 
     private static boolean isDigit(char c) {
         return c >= '0' && c <= '9';
@@ -304,5 +395,39 @@ public final class Lexer {
 
     private static boolean isIdentifierPart(char c) {
         return c == '_' || Character.isLetterOrDigit(c);
+    }
+
+    // ==================== Token creation ====================
+
+    private void addToken(TokenType type) {
+        addToken(type, null);
+    }
+
+    /**
+     * Creates a token from the current lexeme,
+     * its decoded value and starting source position.
+     */
+    private void addToken(TokenType type, Object value) {
+        tokens.add(new Token(
+                type,
+                stream.lexeme(),
+                value,
+                stream.getStartLine(),
+                stream.getStartColumn()
+        ));
+    }
+
+    // ==================== Diagnostics ====================
+
+    /**
+     * Creates a lexical error associated with the beginning
+     * of the current lexeme.
+     */
+    private LexicalException error(String message) {
+        return new LexicalException(
+                stream.getStartLine(),
+                stream.getStartColumn(),
+                message
+        );
     }
 }
