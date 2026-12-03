@@ -10,6 +10,10 @@ import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 import io.github.alextoday111.projectd.ast.*;
+import io.github.alextoday111.projectd.ast.Expression.*;
+import io.github.alextoday111.projectd.ast.Literal.*;
+import io.github.alextoday111.projectd.ast.Reference.*;
+import io.github.alextoday111.projectd.ast.Statement.*;
 import io.github.alextoday111.projectd.lexer.Lexer;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;

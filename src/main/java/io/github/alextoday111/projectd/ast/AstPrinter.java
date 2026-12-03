@@ -5,7 +5,19 @@ import java.util.Deque;
 import java.util.List;
 import java.util.Objects;
 
+import io.github.alextoday111.projectd.ast.Expression.*;
+import io.github.alextoday111.projectd.ast.Literal.*;
+import io.github.alextoday111.projectd.ast.Reference.*;
+import io.github.alextoday111.projectd.ast.Statement.*;
+
+/**
+ * Renders an AST as a deterministic tree with source-oriented node labels.
+ */
 public final class AstPrinter {
+    /**
+     * Prints a non-null root and its ordered descendants, ending each line with a newline.
+     * Uses an explicit stack so deeply nested trees do not exhaust the call stack.
+     */
     public String print(AstNode root) {
         Objects.requireNonNull(root);
         StringBuilder result = new StringBuilder(label(root)).append('\n');
@@ -20,6 +32,10 @@ public final class AstPrinter {
         return result.toString();
     }
 
+    /**
+     * Pushes children in reverse order so traversal visits them in their
+     * original order.
+     */
     private static void pushChildren(Deque<Entry> pending, AstNode node, String prefix) {
         List<? extends AstNode> children = node.getChildren();
         for (int i = children.size() - 1; i >= 0; i--) {

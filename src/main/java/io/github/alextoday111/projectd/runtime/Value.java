@@ -10,7 +10,7 @@ import java.util.NavigableMap;
 import java.util.Set;
 import java.util.StringJoiner;
 import java.util.TreeMap;
-import io.github.alextoday111.projectd.ast.FunctionLiteral;
+import io.github.alextoday111.projectd.ast.Expression.FunctionLiteral;
 import io.github.alextoday111.projectd.ast.TypeIndicator;
 
 public abstract class Value {

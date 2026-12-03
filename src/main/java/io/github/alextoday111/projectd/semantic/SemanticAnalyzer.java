@@ -3,6 +3,10 @@ package io.github.alextoday111.projectd.semantic;
 import java.util.List;
 import java.util.Objects;
 import io.github.alextoday111.projectd.ast.*;
+import io.github.alextoday111.projectd.ast.Expression.*;
+import io.github.alextoday111.projectd.ast.Literal.*;
+import io.github.alextoday111.projectd.ast.Reference.*;
+import io.github.alextoday111.projectd.ast.Statement.*;
 import static io.github.alextoday111.projectd.semantic.SemanticDiagnostic.Code.*;
 
 public final class SemanticAnalyzer {

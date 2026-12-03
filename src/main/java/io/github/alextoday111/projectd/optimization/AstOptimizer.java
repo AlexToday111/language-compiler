@@ -6,6 +6,10 @@ import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
 import io.github.alextoday111.projectd.ast.*;
+import io.github.alextoday111.projectd.ast.Expression.*;
+import io.github.alextoday111.projectd.ast.Literal.*;
+import io.github.alextoday111.projectd.ast.Reference.*;
+import io.github.alextoday111.projectd.ast.Statement.*;
 
 public final class AstOptimizer {
     public Program optimize(Program program) {

@@ -48,6 +48,18 @@ fields, validate required children, and snapshot child lists using `List.copyOf`
 or unmodifiable collectors. Rewriting constructs new nodes instead of modifying
 an existing tree. Immutable syntax nodes are distinct from mutable runtime values.
 
+The package has nine source files: `AstNode.java`, `AstPrinter.java`,
+`Program.java`, `Block.java`, `Statement.java`, `Expression.java`,
+`Reference.java`, `Literal.java`, and `TypeIndicator.java`. Concrete nodes are
+public static nested classes grouped under `Statement`, `Expression`,
+`Reference`, or `Literal<T>`. For example, use `Statement.VariableDeclaration`,
+`Expression.FunctionLiteral`, `Reference.Identifier`, and `Literal.IntegerLiteral`,
+or import the nested types to retain their short names.
+
+Nesting organizes the source without changing inheritance: `Statement.Else`,
+`Expression.Parameters`, `Expression.TupleElement`, and `Reference.TupleField`
+implement only `AstNode`. They do not inherit their enclosing interface.
+
 | Role | Concrete nodes |
 |---|---|
 | Root and structural helpers | `Program`, `Block`, `Else`, `Parameters`, `TupleElement`, `TupleField`, `TypeIndicator` |

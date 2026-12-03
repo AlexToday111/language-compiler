@@ -1,8 +1,10 @@
 package io.github.alextoday111.projectd.ast;
 
 import java.util.List;
-import java.util.Objects;
 
+/**
+ * The root of a program, containing statements in source order.
+ */
 public final class Program implements AstNode {
     private final List<Statement> statements;
 

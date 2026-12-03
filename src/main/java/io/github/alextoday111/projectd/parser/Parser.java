@@ -4,6 +4,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 import io.github.alextoday111.projectd.ast.*;
+import io.github.alextoday111.projectd.ast.Expression.*;
+import io.github.alextoday111.projectd.ast.Literal.*;
+import io.github.alextoday111.projectd.ast.Reference.*;
+import io.github.alextoday111.projectd.ast.Statement.*;
 import io.github.alextoday111.projectd.lexer.Token;
 import io.github.alextoday111.projectd.lexer.TokenType;
 
