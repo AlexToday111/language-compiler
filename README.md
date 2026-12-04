@@ -27,7 +27,7 @@ Prerequisites: JDK 11 or newer, Maven 3.6.3 or newer, and Git.
 git clone https://github.com/AlexToday111/language-compiler.git
 cd language-compiler
 mvn clean verify
-java -jar target/projectd.jar examples/demo/pipeline.d
+java -jar target/projectd.jar examples/demo/example.d
 ```
 
 Expected output:
@@ -113,19 +113,19 @@ The public collection contains four standalone programs at each level:
 - [Advanced](examples/valid/advanced/): [calculator](examples/valid/advanced/calculator.d), [bubble sort](examples/valid/advanced/bubble-sort.d), callbacks, and [stateful closures](examples/valid/advanced/closures.d).
 - [Invalid](examples/invalid/): representative lexical, syntax, semantic, and runtime failures. [Branch-local variable access](examples/invalid/out-of-scope-variable.d) is the presentation's semantic error.
 
-The [Language Overview presentation example](examples/demo/example.d) squares
+The [Language Overview presentation example](examples/demo/pipeline.d) squares
 the numbers in an array and prints `4`, `9`, and `16` on separate lines.
 
-The official [pipeline example](examples/demo/pipeline.d) contains only
+The official [pipeline example](examples/demo/example.d) contains only
 `var x := 5 + 3 * 2` and `print x`. Use every compiler stage with this same file:
 
 ```sh
-java -jar target/projectd.jar --tokens examples/demo/pipeline.d
-java -jar target/projectd.jar --ast examples/demo/pipeline.d
-java -jar target/projectd.jar --check examples/demo/pipeline.d
-java -jar target/projectd.jar --compare examples/demo/pipeline.d
-java -jar target/projectd.jar examples/demo/pipeline.d
-java -jar target/projectd.jar --optimize examples/demo/pipeline.d
+java -jar target/projectd.jar --tokens examples/demo/example.d
+java -jar target/projectd.jar --ast examples/demo/example.d
+java -jar target/projectd.jar --check examples/demo/example.d
+java -jar target/projectd.jar --compare examples/demo/example.d
+java -jar target/projectd.jar examples/demo/example.d
+java -jar target/projectd.jar --optimize examples/demo/example.d
 ```
 
 Both execution modes print `11`; comparison shows the arithmetic tree becoming

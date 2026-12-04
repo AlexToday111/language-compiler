@@ -24,8 +24,8 @@ class PackagedCliIT {
 
     static Stream<Arguments> programs() {
         return Stream.of(
-                Arguments.of("examples/demo/pipeline.d", "11\n"),
-                Arguments.of("examples/demo/example.d", "4\n9\n16\n"),
+                Arguments.of("examples/demo/example.d", "11\n"),
+                Arguments.of("examples/demo/pipeline.d", "4\n9\n16\n"),
                 Arguments.of("examples/valid/basic/arithmetic.d", "11\n16\n3 3.5\n"),
                 Arguments.of("examples/valid/basic/variables.d", "none true\n42 true\nProject D true\n"),
                 Arguments.of("examples/valid/basic/conditions.d", "pass\nexcellent\n"),
@@ -99,7 +99,7 @@ class PackagedCliIT {
     @ValueSource(strings = {"--tokens", "--ast", "--check", "--compare", "--help"})
     void packagedModesProduceTheirDocumentedOutput(String mode) throws Exception {
         String[] result = mode.equals("--help") ? invoke(0, mode)
-                : invoke(0, mode, "examples/demo/pipeline.d");
+                : invoke(0, mode, "examples/demo/example.d");
         switch (mode) {
             case "--tokens":
                 assertTrue(result[0].contains("POSITION"));

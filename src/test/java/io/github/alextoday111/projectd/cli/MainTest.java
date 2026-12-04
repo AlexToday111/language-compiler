@@ -56,7 +56,7 @@ class MainTest {
 
     @Test
     void presentationAstPreservesPrecedenceAndFoldsToEleven() throws Exception {
-        String file = "examples/demo/pipeline.d";
+        String file = "examples/demo/example.d";
         assertEquals("var x := 5 + 3 * 2\nprint x\n", Files.readString(Path.of(file)));
         String original = invoke(0, "--ast", file)[0];
         assertTrue(original.contains("BinaryExpression: +\n"
